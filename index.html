@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Health Tracker - Nursing Portal</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: #3b82f6;
+            --secondary: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            padding: 30px;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            box-shadow: 0 4px 6px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger) 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning) 0%, #d97706 100%);
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--gray-200);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: var(--gray-100);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .auth-container {
+            max-width: 400px;
+            margin: 100px auto;
+        }
+
+        .auth-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            padding: 40px;
+            text-align: center;
+        }
+
+        .auth-header {
+            margin-bottom: 30px;
+        }
+
+        .auth-header h2 {
+            color: var(--dark);
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .auth-header p {
+            color: var(--secondary);
+            font-size: 16px;
+        }
+
+        .auth-form .form-group {
+            margin-bottom: 20px;
+        }
+
+        .auth-form input {
+            padding: 14px 16px;
+            font-size: 16px;
+        }
+
+        .auth-form .btn {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        .nav-bar {
+            background: white;
+            box-shadow: var(--shadow);
+            padding: 15px 0;
+            margin-bottom: 30px;
+            border-radius: 16px;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-links .btn {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .patient-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .patient-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .patient-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+        }
+
+        .patient-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+
+        .patient-name {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        .patient-details {
+            color: var(--secondary);
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .patient-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .patient-actions .btn {
+            flex: 1;
+            padding: 10px 16px;
+            font-size: 14px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            color: var(--dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        .data-entry-form {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .data-entry-form h3 {
+            color: var(--dark);
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .alert {
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #065f46;
+            border: 1px solid #34d399;
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            color: #991b1b;
+            border: 1px solid #f87171;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin-bottom: 30px;
+        }
+
+        .hour-badge {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .hour-tracker {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .hour-item {
+            background: white;
+            border: 2px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .hour-item.completed {
+            border-color: var(--success);
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+        }
+
+        .hour-item.current {
+            border-color: var(--warning);
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            transform: scale(1.05);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--secondary);
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .card {
+                padding: 20px;
+                border-radius: 12px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .data-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .section-title {
+                font-size: 20px;
+            }
+
+            .auth-container {
+                margin: 50px 20px;
+            }
+
+            .auth-card {
+                padding: 30px 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .patient-actions {
+                flex-direction: column;
+            }
+
+            .hour-tracker {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .chart-container {
+                height: 300px;
+            }
+        }
+    /* Add these additional styles to improve visibility */
+        .section-title {
+            color: #1e293b !important;
+            font-weight: 700;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        #add-patient-btn {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%) !important;
+            color: white !important;
+            border: none !important;
+            box-shadow: 0 4px 6px rgba(79, 70, 229, 0.3) !important;
+            transition: all 0.3s ease !important;
+        }
+
+        #add-patient-btn:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 12px rgba(79, 70, 229, 0.4) !important;
+        }
+
+        /* Ensure text has proper contrast */
+        .section-title i {
+            color: #374151 !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Authentication Section -->
+    <div id="auth-section" class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <i class="fas fa-heartbeat" style="font-size: 48px; color: var(--primary); margin-bottom: 10px;"></i>
+                <h2>Patient Health Tracker</h2>
+                <p>Welcome back! Please sign in to your account.</p>
+            </div>
+            <form id="login-form" class="auth-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter your username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Sign In
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App Section -->
+    <div id="app-section" style="display: none;">
+        <nav class="nav-bar">
+            <div class="nav-container">
+                <div class="logo">
+                    <i class="fas fa-heartbeat"></i>
+                    Patient Tracker
+                </div>
+                <div class="nav-links">
+                    <span id="welcome-message" style="color: var(--secondary);"></span>
+                    <button id="logout-btn" class="btn btn-danger">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container">
+            <!-- Dashboard -->
+            <div id="dashboard-section">
+                <h2 class="section-title" style="color: #1e293b; text-shadow: 0 1px 2px rgba(0,0,0,0.1);">
+                    <i class="fas fa-users" style="color: #374151;"></i>
+                    Patient Management
+                </h2>
+                <button id="add-patient-btn" class="btn" style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: white; border: none; box-shadow: 0 4px 6px rgba(79, 70, 229, 0.3);">
+                    <i class="fas fa-plus"></i>
+                    Add New Patient
+                </button>
+                <div id="patient-list" class="patient-list mt-4"></div>
+            </div>
+
+            <!-- Patient Form Section -->
+            <div id="patient-form-section" style="display: none;">
+                <div class="card">
+                    <h2 class="section-title">
+                        <i class="fas fa-user-plus"></i>
+                        Add New Patient
+                    </h2>
+                    <form id="patient-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="patient-name">Name *</label>
+                                <input type="text" id="patient-name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="patient-age">Age *</label>
+                                <input type="number" id="patient-age" min="0" max="150" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="patient-gender">Gender *</label>
+                                <select id="patient-gender" required>
+                                    <option value="">Select Gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="patient-birthdate">Birthdate *</label>
+                                <input type="date" id="patient-birthdate" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="patient-diseases">Diseases (comma separated)</label>
+                            <textarea id="patient-diseases" rows="2"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="patient-surgeries">Past Surgeries (comma separated)</label>
+                            <textarea id="patient-surgeries" rows="2"></textarea>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i>
+                                Save Patient
+                            </button>
+                            <button type="button" id="cancel-patient-btn" class="btn btn-secondary">
+                                <i class="fas fa-times"></i>
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Patient Details Section -->
+            <div id="patient-details-section" style="display: none;">
+                <div class="card">
+                    <div id="patient-info"></div>
+                </div>
+                
+                <div class="data-entry-form">
+                    <h3>
+                        <i class="fas fa-clipboard-list"></i>
+                        Health Data Entry - Hour <span id="current-hour" class="hour-badge">1</span>
+                    </h3>
+                    <form id="health-data-form">
+                        <div class="data-grid">
+                            <div class="form-group">
+                                <label for="medicine-intake">Medicine Intake</label>
+                                <input type="text" id="medicine-intake" placeholder="e.g., 500mg Paracetamol">
+                            </div>
+                            <div class="form-group">
+                                <label for="bp">Blood Pressure (BP)</label>
+                                <input type="text" id="bp" placeholder="e.g., 120/80">
+                            </div>
+                            <div class="form-group">
+                                <label for="hr">Heart Rate (HR) bpm</label>
+                                <input type="number" id="hr" placeholder="e.g., 72">
+                            </div>
+                            <div class="form-group">
+                                <label for="sbp">Systolic BP (SBP)</label>
+                                <input type="number" id="sbp" placeholder="e.g., 120">
+                            </div>
+                            <div class="form-group">
+                                <label for="dbp">Diastolic BP (DBP)</label>
+                                <input type="number" id="dbp" placeholder="e.g., 80">
+                            </div>
+                            <div class="form-group">
+                                <label for="si">Stroke Index (SI)</label>
+                                <input type="number" id="si" placeholder="e.g., 45" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label for="urine-output">Urine Output (ml)</label>
+                                <input type="number" id="urine-output" placeholder="e.g., 300">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success" style="margin-top: 20px;">
+                            <i class="fas fa-save"></i>
+                            Save Hour Data
+                        </button>
+                    </form>
+                </div>
+
+                <div class="hour-tracker" id="hour-tracker"></div>
+
+                <div class="card">
+                    <h3 class="section-title">
+                        <i class="fas fa-chart-line"></i>
+                        Patient Health Chart
+                    </h3>
+                    <div class="chart-container">
+                        <canvas id="health-chart"></canvas>
+                    </div>
+                </div>
+                
+                <button id="back-to-dashboard" class="btn btn-primary">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Dashboard
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock database
+        let currentUser = null;
+        let patients = JSON.parse(localStorage.getItem('patients')) || [];
+        let currentPatientId = null;
+        let chart = null;
+
+        // Mock authentication
+        const users = [
+            { username: 'nurse1', password: 'password123', name: 'Sarah Johnson' },
+            { username: 'admin', password: 'password', name: 'Admin Root' }
+        ];
+
+        // Authentication
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            const user = users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                document.getElementById('welcome-message').textContent = `Welcome, ${user.name}`;
+                document.getElementById('auth-section').style.display = 'none';
+                document.getElementById('app-section').style.display = 'block';
+                loadDashboard();
+            } else {
+                alert('Invalid username or password');
+            }
+        });
+
+        // Logout
+        document.getElementById('logout-btn').addEventListener('click', function() {
+            currentUser = null;
+            document.getElementById('auth-section').style.display = 'block';
+            document.getElementById('app-section').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        });
+
+        // Dashboard functions
+        function loadDashboard() {
+            document.getElementById('dashboard-section').style.display = 'block';
+            document.getElementById('patient-form-section').style.display = 'none';
+            document.getElementById('patient-details-section').style.display = 'none';
+            
+            const patientList = document.getElementById('patient-list');
+            patientList.innerHTML = '';
+            
+            if (patients.length === 0) {
+                patientList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-user-injured"></i>
+                        <h3>No patients found</h3>
+                        <p>Add your first patient to get started</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            patients.forEach(patient => {
+                const card = document.createElement('div');
+                card.className = 'patient-card';
+                
+                const lastDataHour = patient.healthData ? patient.healthData.length : 0;
+                const nextHour = Math.min(lastDataHour + 1, 24);
+                const status = lastDataHour === 24 ? 'Complete' : `Hour ${nextHour}/24`;
+                
+                card.innerHTML = `
+                    <div class="patient-name">${patient.name}</div>
+                    <div class="patient-details">
+                        <div><i class="fas fa-calendar-alt"></i> Age: ${patient.age} | Gender: ${patient.gender}</div>
+                        <div><i class="fas fa-calendar-day"></i> Birthdate: ${patient.birthdate}</div>
+                        <div><i class="fas fa-chart-bar"></i> Status: <span class="hour-badge">${status}</span></div>
+                    </div>
+                    <div class="patient-actions">
+                        <button class="btn btn-primary view-patient" data-id="${patient.id}">
+                            <i class="fas fa-eye"></i>
+                            View Details
+                        </button>
+                        <button class="btn btn-danger delete-patient" data-id="${patient.id}">
+                            <i class="fas fa-trash"></i>
+                            Delete
+                        </button>
+                    </div>
+                `;
+                
+                patientList.appendChild(card);
+            });
+            
+            // Add event listeners
+            document.querySelectorAll('.view-patient').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const patientId = this.getAttribute('data-id');
+                    showPatientDetails(patientId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-patient').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const patientId = this.getAttribute('data-id');
+                    if (confirm('Are you sure you want to delete this patient?')) {
+                        patients = patients.filter(p => p.id !== patientId);
+                        localStorage.setItem('patients', JSON.stringify(patients));
+                        loadDashboard();
+                    }
+                });
+            });
+        }
+
+        // Add patient
+        document.getElementById('add-patient-btn').addEventListener('click', function() {
+            document.getElementById('dashboard-section').style.display = 'none';
+            document.getElementById('patient-form-section').style.display = 'block';
+            document.getElementById('patient-form').reset();
+        });
+
+        document.getElementById('cancel-patient-btn').addEventListener('click', function() {
+            loadDashboard();
+        });
+
+        document.getElementById('patient-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const newPatient = {
+                id: Date.now().toString(),
+                name: document.getElementById('patient-name').value,
+                age: parseInt(document.getElementById('patient-age').value),
+                gender: document.getElementById('patient-gender').value,
+                birthdate: document.getElementById('patient-birthdate').value,
+                diseases: document.getElementById('patient-diseases').value.split(',').map(d => d.trim()).filter(d => d),
+                surgeries: document.getElementById('patient-surgeries').value.split(',').map(s => s.trim()).filter(s => s),
+                healthData: []
+            };
+            
+            patients.push(newPatient);
+            localStorage.setItem('patients', JSON.stringify(patients));
+            
+            loadDashboard();
+        });
+
+        // Patient details
+        function showPatientDetails(patientId) {
+            currentPatientId = patientId;
+            document.getElementById('dashboard-section').style.display = 'none';
+            document.getElementById('patient-form-section').style.display = 'none';
+            document.getElementById('patient-details-section').style.display = 'block';
+            
+            const patient = patients.find(p => p.id === patientId);
+            
+            document.getElementById('patient-info').innerHTML = `
+                <div class="patient-name">${patient.name}</div>
+                <div class="patient-details">
+                    <p><strong><i class="fas fa-user"></i> Age:</strong> ${patient.age} years</p>
+                    <p><strong><i class="fas fa-venus-mars"></i> Gender:</strong> ${patient.gender}</p>
+                    <p><strong><i class="fas fa-calendar-alt"></i> Birthdate:</strong> ${patient.birthdate}</p>
+                    <p><strong><i class="fas fa-disease"></i> Diseases:</strong> ${patient.diseases.length ? patient.diseases.join(', ') : 'None'}</p>
+                    <p><strong><i class="fas fa-procedures"></i> Surgeries:</strong> ${patient.surgeries.length ? patient.surgeries.join(', ') : 'None'}</p>
+                </div>
+            `;
+            
+            updateHourTracker();
+            updateHealthChart();
+        }
+
+        // Update hour tracker display
+        function updateHourTracker() {
+            const patient = patients.find(p => p.id === currentPatientId);
+            const tracker = document.getElementById('hour-tracker');
+            tracker.innerHTML = '';
+            
+            for (let i = 1; i <= 24; i++) {
+                const hasData = patient.healthData.some(data => data.hour === i);
+                const isCurrent = i === (patient.healthData.length + 1);
+                
+                const hourDiv = document.createElement('div');
+                hourDiv.className = `hour-item ${hasData ? 'completed' : ''} ${isCurrent ? 'current' : ''}`;
+                hourDiv.innerHTML = `
+                    <div style="font-weight: 600;">Hour ${i}</div>
+                    <div style="font-size: 12px; margin-top: 5px;">
+                        ${hasData ? '<i class="fas fa-check" style="color: var(--success);"></i>' : 
+                         isCurrent ? '<i class="fas fa-clock" style="color: var(--warning);"></i>' : 
+                         '<i class="fas fa-circle" style="color: var(--gray-300);"></i>'}
+                    </div>
+                `;
+                tracker.appendChild(hourDiv);
+            }
+        }
+
+        // Health data form
+        document.getElementById('health-data-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const patient = patients.find(p => p.id === currentPatientId);
+            if (!patient) return;
+            
+            const hourNumber = patient.healthData.length + 1;
+            if (hourNumber > 24) {
+                alert('All 24 hours of data have been collected');
+                return;
+            }
+            
+            const healthData = {
+                hour: hourNumber,
+                timestamp: new Date().toISOString(),
+                medicineIntake: document.getElementById('medicine-intake').value,
+                bp: document.getElementById('bp').value,
+                hr: document.getElementById('hr').value ? parseInt(document.getElementById('hr').value) : null,
+                sbp: document.getElementById('sbp').value ? parseInt(document.getElementById('sbp').value) : null,
+                dbp: document.getElementById('dbp').value ? parseInt(document.getElementById('dbp').value) : null,
+                si: document.getElementById('si').value ? parseFloat(document.getElementById('si').value) : null,
+                urineOutput: document.getElementById('urine-output').value ? parseInt(document.getElementById('urine-output').value) : null
+            };
+            
+            patient.healthData.push(healthData);
+            localStorage.setItem('patients', JSON.stringify(patients));
+            
+            // Show success message
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-success';
+            alert.innerHTML = `
+                <i class="fas fa-check-circle"></i>
+                Health data for hour ${hourNumber} saved successfully!
+            `;
+            document.getElementById('health-data-form').prepend(alert);
+            setTimeout(() => alert.remove(), 3000);
+            
+            // Update UI
+            document.getElementById('health-data-form').reset();
+            document.getElementById('current-hour').textContent = Math.min(hourNumber + 1, 24);
+            updateHourTracker();
+            updateHealthChart();
+            
+            // Disable form if all 24 hours are complete
+            if (hourNumber >= 24) {
+                document.getElementById('health-data-form').innerHTML += `
+                    <div class="alert alert-success">
+                        <i class="fas fa-trophy"></i>
+                        Congratulations! All 24 hours of data collection are complete.
+                    </div>
+                `;
+            }
+        });
+
+        // Back to dashboard
+        document.getElementById('back-to-dashboard').addEventListener('click', loadDashboard);
+
+        // Chart display
+        function updateHealthChart() {
+            const patient = patients.find(p => p.id === currentPatientId);
+            if (!patient || !patient.healthData.length) return;
+            
+            const ctx = document.getElementById('health-chart').getContext('2d');
+            
+            // Destroy existing chart if it exists
+            if (chart) {
+                chart.destroy();
+            }
+            
+            const labels = patient.healthData.map(data => `Hour ${data.hour}`);
+            const hrData = patient.healthData.map(data => data.hr).filter(v => v !== null);
+            const sbpData = patient.healthData.map(data => data.sbp).filter(v => v !== null);
+            const dbpData = patient.healthData.map(data => data.dbp).filter(v => v !== null);
+            
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Heart Rate (bpm)',
+                            data: patient.healthData.map(data => data.hr),
+                            borderColor: '#2563eb',
+                            backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Systolic BP (mmHg)',
+                            data: patient.healthData.map(data => data.sbp),
+                            borderColor: '#ef4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Diastolic BP (mmHg)',
+                            data: patient.healthData.map(data => data.dbp),
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Patient Health Trends'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: 'Value'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Hour'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
